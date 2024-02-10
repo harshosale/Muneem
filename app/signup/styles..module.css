@@ -1,0 +1,22 @@
+.loginForm {
+    background-color: linen;
+}
+.inputBox{
+    border: 2px brown solid;
+    border-radius: 20px;
+    padding: 0px 10px 0px 10px;
+    margin:5px;
+    background-color: linen;
+    color: darkmagenta;
+    font-size: large;
+}
+.submitButton{
+    border: 2px brown solid;
+    border-radius: 20px;
+    background-color: linen;
+    width:fit-content;
+    padding: 0px 10px 0px 10px;
+    margin:5px;
+    color: darkmagenta;
+    font-size: medium;
+}
