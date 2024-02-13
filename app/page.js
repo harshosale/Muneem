@@ -1,27 +1,20 @@
-import { cookies } from "next/headers";
-import Link from "next/link";
-import { redirect } from "next/navigation";
-import { getuser } from "./helpers";
+import App from "./app";
 
 export default async function Home() {
-  const user = getuser();
+  return <App Component={getHome} />;
+}
+
+function getHome() {
   return (
-    <main className="flex w-full h-full justify-center items-center">
-      <div>
-        {user ? (
-          redirect("/profile")
-        ) : (
-          <>
-            {" "}
-            <Link href={"/signin"}>
-              <div>Sign In</div>
-            </Link>
-            <Link href={"/signup"}>
-              <div>Sign Up</div>
-            </Link>
-          </>
-        )}
+    <>
+      <div>Track your cashflows all at one place.</div>
+      <div className="flex flex-row w-full place-content-center">
+        <div className="text-violet-500 p-2 m-2">Manage Cashflows</div>
+        <div className="text-violet-500 p-2 m-2">
+          Visualize Income and Expense
+        </div>
+        <div className="text-violet-500 p-2 m-2">Plan and budget future</div>
       </div>
-    </main>
+    </>
   );
 }

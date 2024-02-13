@@ -8,7 +8,7 @@ import { getHashPassword, getRandomUUID } from "../helpers";
 export default async function signup(formData) {
   try {
     let d = {};
-    let fields = ["password", "email"];
+    let fields = ["password", "email", "name"];
     fields.map((f) => (d[f] = formData.get(f)));
     const { user, is_verified } = await is_verified_user(d);
     if (is_verified) {
@@ -31,6 +31,7 @@ async function is_verified_user(data) {
   if (is_verified) {
     user = {
       id: await getRandomUUID(),
+      name: data.name,
       email: data.email,
       password: await getHashPassword({ password: data.password }),
       token: data.email.replace("@", "|"),

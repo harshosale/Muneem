@@ -30,7 +30,7 @@ export async function getData() {
 }
 
 function formatPutData(data) {
-  let fields = ["id", "email", "password", "token"];
+  let fields = ["id", "name", "email", "password", "token"];
   let val = [];
   fields.map((f) => val.push(data[f]));
   return [val];

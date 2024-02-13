@@ -32,7 +32,6 @@ export function getuser() {
   if (hasUserData) {
     return userData;
   }
-  redirect("/signin");
 }
 
 export function getCacheFilePath({ fileName }) {
@@ -54,5 +53,7 @@ export function getCacheData({ fileName }) {
 }
 
 export function deleteCacheData({ fileName }) {
-  fs.unlinkSync(getCacheFilePath({ fileName }));
+  if (cacheDataExists({ fileName })) {
+    fs.unlinkSync(getCacheFilePath({ fileName }));
+  }
 }
