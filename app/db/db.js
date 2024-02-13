@@ -2,12 +2,45 @@ import { google } from "googleapis";
 import { getRandomInt } from "../helpers";
 
 process.env.GOOGLE_APPLICATION_CREDENTIALS = `${process.cwd()}/app/secrets.json`;
+const auth = await google.auth.getClient({
+  scopes: ["https://www.googleapis.com/auth/spreadsheets"],
+});
+const sheets = google.sheets({ version: "v4", auth });
+
+export const userFields = [
+  "id",
+  "name",
+  "email",
+  "password",
+  "status",
+  "token",
+  "token_expire_at",
+  "created_at",
+  "updated_at",
+];
+export const transactionFields = [
+  "id",
+  "user_id",
+  "category",
+  "type",
+  "currency",
+  "value",
+  "date",
+  "status",
+  "description",
+];
+
+function formatPutData({ data, fields }) {
+  let val = [];
+  fields.map((f) => val.push(data[f]));
+  return [val];
+}
 
 function formatGetData(data) {
   const col_names = data[0];
   let responseData = [];
   for (let i = 1; i < data.length; i++) {
-    let formattedData = {};
+    let formattedData = { position: i + 1 };
     for (let j = 0; j < data[i].length; j++) {
       formattedData[col_names[j]] = data[i][j];
     }
@@ -16,12 +49,8 @@ function formatGetData(data) {
   return responseData;
 }
 
-export async function getData() {
-  const auth = await google.auth.getClient({
-    scopes: ["https://www.googleapis.com/auth/spreadsheets"],
-  });
-  const sheets = google.sheets({ version: "v4", auth });
-  const range = `users!A1:Z10`;
+export async function getData({ table }) {
+  const range = `${table}!A1:Z1000000`;
   const response = await sheets.spreadsheets.values.get({
     spreadsheetId: process.env.SHEET_ID,
     range,
@@ -29,36 +58,37 @@ export async function getData() {
   return formatGetData(response.data.values);
 }
 
-function formatPutData(data) {
-  let fields = ["id", "name", "email", "password", "token"];
-  let val = [];
-  fields.map((f) => val.push(data[f]));
-  return [val];
-}
-
-export async function putData({ user }) {
-  const auth = await google.auth.getClient({
-    scopes: ["https://www.googleapis.com/auth/spreadsheets"],
-  });
-  const sheets = google.sheets({ version: "v4", auth });
-  const range = `users!A1:Z10000`;
+export async function putData({ table, data, fields }) {
+  const range = `${table}!A1:Z1000000`;
   const response = await sheets.spreadsheets.values.append({
     spreadsheetId: process.env.SHEET_ID,
     range,
     valueInputOption: "USER_ENTERED",
     requestBody: {
-      values: [...formatPutData(user)],
+      values: [...formatPutData({ data, fields })],
     },
   });
   response.data.updates;
 }
 
-export async function createSheet({ user }) {
-  const auth = await google.auth.getClient({
-    scopes: ["https://www.googleapis.com/auth/spreadsheets"],
+export async function deleteData({ table, position, fields }) {
+  let columnPosition = String.fromCharCode(
+    97 + fields.indexOf("status")
+  ).toUpperCase();
+  const range = `${table}!${columnPosition}${position}`;
+  const response = await sheets.spreadsheets.values.update({
+    spreadsheetId: process.env.SHEET_ID,
+    range,
+    valueInputOption: "USER_ENTERED",
+    requestBody: {
+      majorDimension: "ROWS",
+      values: [[0]],
+    },
   });
-  const sheets = google.sheets({ version: "v4", auth });
+  response.data.updates;
+}
 
+export async function createTransactionSheet({ user }) {
   let sheetId = getRandomInt(1000000);
   const response = await sheets.spreadsheets.batchUpdate({
     requestBody: {
@@ -77,14 +107,13 @@ export async function createSheet({ user }) {
             sheetId: sheetId,
             rows: [
               {
-                values: [
-                  { userEnteredValue: { stringValue: "id" } },
-                  { userEnteredValue: { stringValue: "user_id" } },
-                  { userEnteredValue: { stringValue: "category" } },
-                  { userEnteredValue: { stringValue: "type" } },
-                  { userEnteredValue: { stringValue: "value" } },
-                  { userEnteredValue: { stringValue: "description" } },
-                ],
+                values: transactionFields.map((tf) => {
+                  {
+                    userEnteredValue: {
+                      stringValue: tf;
+                    }
+                  }
+                }),
               },
             ],
           },
@@ -93,41 +122,4 @@ export async function createSheet({ user }) {
     },
     spreadsheetId: process.env.SHEET_ID,
   });
-}
-
-export async function getTransactionsData({ user }) {
-  const auth = await google.auth.getClient({
-    scopes: ["https://www.googleapis.com/auth/spreadsheets"],
-  });
-  const sheets = google.sheets({ version: "v4", auth });
-  const range = `${user.email}!A1:Z1000`;
-  const response = await sheets.spreadsheets.values.get({
-    spreadsheetId: process.env.SHEET_ID,
-    range,
-  });
-  return formatGetData(response.data.values);
-}
-
-export async function putTransactionsData({ user, transaction }) {
-  const auth = await google.auth.getClient({
-    scopes: ["https://www.googleapis.com/auth/spreadsheets"],
-  });
-  const sheets = google.sheets({ version: "v4", auth });
-  const range = `${user.email}!A1:Z1000000`;
-  const response = await sheets.spreadsheets.values.append({
-    spreadsheetId: process.env.SHEET_ID,
-    range,
-    valueInputOption: "USER_ENTERED",
-    requestBody: {
-      values: [...formatPutTransactionData(transaction)],
-    },
-  });
-  response.data.updates;
-}
-
-function formatPutTransactionData(data) {
-  let fields = ["id", "user_id", "category", "type", "value", "description"];
-  let val = [];
-  fields.map((f) => val.push(data[f]));
-  return [val];
 }

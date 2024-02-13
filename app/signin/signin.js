@@ -26,7 +26,7 @@ export default async function signin(formData) {
 }
 
 async function is_verified_user(data) {
-  const userData = await getData();
+  const userData = await getData({ table: "users" });
   let user = userData.filter(
     (u) =>
       u.email == data.email &&
@@ -35,7 +35,12 @@ async function is_verified_user(data) {
   let wrong_credentials =
     userData.filter((u) => u.email == data.email).length > 0;
   return {
-    user: user[0],
+    user: {
+      name: user[0].name,
+      email: user[0].email,
+      token: user[0].token,
+      token_expire_at: user[0].token_expire_at,
+    },
     is_verified: user.length == 1,
     wrong_credentials: wrong_credentials,
   };

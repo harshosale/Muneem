@@ -1,6 +1,6 @@
 "use server";
 
-import { getTransactionsData, putTransactionsData } from "../db/db";
+import { deleteData, getData, putData, transactionFields } from "../db/db";
 import { revalidatePath } from "next/cache";
 import {
   cacheData,
@@ -18,7 +18,7 @@ export async function getTransactions() {
   if (cacheDataExists({ fileName })) {
     usertransactions = getCacheData({ fileName: user.id + ".json" });
   } else {
-    usertransactions = await getTransactionsData({ user });
+    usertransactions = await getData({ table: user.email });
     cacheData({ data: usertransactions, fileName });
   }
   return usertransactions;
@@ -29,13 +29,43 @@ export async function addTransactions(formData) {
     const { userData } = getUserData();
     const fileName = userData.id + ".json";
     let d = {};
-    let fields = ["category", "type", "value", "description"];
+    let fields = [
+      "category",
+      "type",
+      "currency",
+      "value",
+      "description",
+      "date",
+    ];
     fields.map((f) => (d[f] = formData.get(f)));
     d.id = getRandomUUID();
     d.user_id = userData.id;
-    await putTransactionsData({
-      user: userData,
-      transaction: d,
+    d.status = 1;
+    await putData({
+      table: userData.email,
+      data: d,
+      fields: transactionFields,
+    });
+    deleteCacheData({ fileName });
+
+    revalidatePath("/transactions");
+  } catch (error) {
+    throw error;
+  }
+}
+
+export async function deleteTransactions(formData) {
+  try {
+    const { userData } = getUserData();
+    const fileName = userData.id + ".json";
+    let d = {};
+    let fields = ["position"];
+    fields.map((f) => (d[f] = formData.get(f)));
+    d.status = 0;
+    await deleteData({
+      table: userData.email,
+      position: d.position,
+      fields: transactionFields,
     });
     deleteCacheData({ fileName });
 
