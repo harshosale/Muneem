@@ -10,6 +10,7 @@ import {
   getRandomUUID,
   getUserData,
 } from "../helpers";
+import { redirect } from "next/navigation";
 
 export async function getTransactions() {
   const { userData: user } = getUserData();
@@ -46,9 +47,8 @@ export async function addTransactions(formData) {
       data: d,
       fields: transactionFields,
     });
-    deleteCacheData({ fileName });
-
-    revalidatePath("/transactions");
+    await deleteCacheData({ fileName });
+    redirect("/transactions");
   } catch (error) {
     throw error;
   }

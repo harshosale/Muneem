@@ -108,11 +108,11 @@ export async function createTransactionSheet({ user }) {
             rows: [
               {
                 values: transactionFields.map((tf) => {
-                  {
+                  return {
                     userEnteredValue: {
-                      stringValue: tf;
-                    }
-                  }
+                      stringValue: tf,
+                    },
+                  };
                 }),
               },
             ],

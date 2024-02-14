@@ -6,8 +6,8 @@ export default function App({ Component, placeTop = false }) {
       <Navbar />
       <div
         className={
-          "flex flex-col grow items-center " +
-          (placeTop ? "" : "justify-center")
+          "flex flex-col grow items-center w-full px-4" +
+          (placeTop ? "" : " justify-center")
         }
       >
         <Component />

@@ -14,7 +14,7 @@ export default function Navbar() {
           <Link href={"/profile"}>
             <Image
               className="bg bg-white rounded-full "
-              src="/acco.png"
+              src="/account.png"
               alt="profile"
               width="50"
               height="50"
