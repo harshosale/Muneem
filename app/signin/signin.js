@@ -36,6 +36,7 @@ async function is_verified_user(data) {
     userData.filter((u) => u.email == data.email).length > 0;
   return {
     user: {
+      id: user[0].id,
       name: user[0].name,
       email: user[0].email,
       token: user[0].token,

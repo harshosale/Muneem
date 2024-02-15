@@ -35,7 +35,11 @@ export function getuser() {
 }
 
 export function getCacheFilePath({ fileName }) {
-  return `${process.cwd()}/tmp/${fileName}`;
+  var path = `${process.cwd()}/tmp`;
+  if (!fs.existsSync(path)) {
+    fs.mkdirSync(path);
+  }
+  return `${path}/${fileName}`;
 }
 
 export function cacheData({ data, fileName }) {

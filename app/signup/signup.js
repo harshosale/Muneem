@@ -44,7 +44,13 @@ async function is_verified_user(data) {
     await putData({ table: "users", data: user, fields: userFields });
   }
   return {
-    user: user,
+    user: {
+      id: user.id,
+      name: user.name,
+      email: user.email,
+      token: user.token,
+      token_expire_at: user.token_expire_at,
+    },
     is_verified: is_verified,
   };
 }
