@@ -2,33 +2,17 @@
 
 import { deleteData, getData, putData, transactionFields } from "../db/db";
 import { revalidatePath } from "next/cache";
-import {
-  cacheData,
-  cacheDataExists,
-  deleteCacheData,
-  getCacheData,
-  getRandomUUID,
-  getUserData,
-} from "../helpers";
+import { getRandomUUID, getUserData } from "../helpers";
 import { redirect } from "next/navigation";
 
 export async function getTransactions() {
   const { userData: user } = getUserData();
-  const fileName = user.id + ".json";
-  let usertransactions;
-  if (cacheDataExists({ fileName })) {
-    usertransactions = getCacheData({ fileName: user.id + ".json" });
-  } else {
-    usertransactions = await getData({ table: user.email });
-    cacheData({ data: usertransactions, fileName });
-  }
-  return usertransactions;
+  return await getData({ table: user.email });
 }
 
 export async function addTransactions(formData) {
   try {
     const { userData } = getUserData();
-    const fileName = userData.id + ".json";
     let d = {};
     let fields = [
       "category",
@@ -47,7 +31,6 @@ export async function addTransactions(formData) {
       data: d,
       fields: transactionFields,
     });
-    await deleteCacheData({ fileName });
     redirect("/transactions");
   } catch (error) {
     throw error;
@@ -57,7 +40,6 @@ export async function addTransactions(formData) {
 export async function deleteTransactions(formData) {
   try {
     const { userData } = getUserData();
-    const fileName = userData.id + ".json";
     let d = {};
     let fields = ["position"];
     fields.map((f) => (d[f] = formData.get(f)));
@@ -67,7 +49,6 @@ export async function deleteTransactions(formData) {
       position: d.position,
       fields: transactionFields,
     });
-    deleteCacheData({ fileName });
 
     revalidatePath("/transactions");
   } catch (error) {
